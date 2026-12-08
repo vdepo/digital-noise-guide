@@ -1,6 +1,10 @@
 const root = document.documentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+const saveData = Boolean(conn?.saveData || (conn?.effectiveType && /2g/.test(conn.effectiveType)));
+const weakDevice = saveData || (coarsePointer && ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 2)));
 const storageKey = 'digital-noise-guide-plan-v1';
 const quietKey = 'digital-noise-guide-quiet-v1';
 
@@ -79,6 +83,7 @@ const meter = document.getElementById('meter');
 const hint = document.getElementById('plan-hint');
 const resetButton = document.getElementById('plan-reset');
 const copyButton = document.getElementById('plan-copy');
+const planBadge = document.getElementById('plan-badge');
 const defaultHint = hint ? hint.textContent : '';
 
 try {
@@ -98,6 +103,7 @@ function hintFor(selected) {
 function updatePlan() {
   const selected = boxes.filter(box => box.checked).length;
   if (count) count.textContent = `Выбрано: ${selected} из ${boxes.length}`;
+  if (planBadge) planBadge.textContent = `${selected} / ${boxes.length}`;
   if (hint) hint.textContent = hintFor(selected);
   if (resetButton) resetButton.hidden = selected === 0;
   if (copyButton) copyButton.hidden = selected === 0;
@@ -121,7 +127,11 @@ resetButton?.addEventListener('click', () => {
 });
 
 copyButton?.addEventListener('click', async () => {
-  const chosen = boxes.filter(box => box.checked).map(box => `— ${box.closest('label').textContent.trim()}`);
+  const chosen = boxes.filter(box => box.checked).map(box => {
+    const label = box.closest('label');
+    const textEl = label?.querySelector('.check-text') || label;
+    return `— ${textEl.textContent.trim()}`;
+  });
   const text = ['Мой мини-план («Тише в цифре»):', ...chosen].join('\n');
   const ok = await copyText(text);
   const label = copyButton.dataset.label || copyButton.textContent;
@@ -156,28 +166,39 @@ updatePlan();
   if (!reduceMotion.matches) ticker.classList.add('is-running');
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(entries => {
-      ticker.style.animationPlayState = '';
-      ticker.querySelector('.ticker-track').style.animationPlayState = entries[entries.length - 1].isIntersecting ? '' : 'paused';
+      const visible = entries[entries.length - 1].isIntersecting;
+      ticker.classList.toggle('is-paused', !visible);
+      ticker.querySelector('.ticker-track').style.animationPlayState = visible ? '' : 'paused';
     }).observe(ticker);
   }
 })();
 
-// ---------- Плавное появление блоков. Только с мышью или тачпадом: на телефоне свайп обгоняет анимацию ----------
-if ('IntersectionObserver' in window && !reduceMotion.matches && finePointer) {
-  root.classList.add('js');
-  const revealItems = document.querySelectorAll('.band-head, .band-copy, .film, .card, .step, .note, .cta, .plan, .sources details, .outro-headline, .outro-grid');
-  const revealObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-visible');
-      revealObserver.unobserve(entry.target);
+// ---------- Плавное появление блоков через IntersectionObserver (без лишней нагрузки на скролл) ----------
+if (!reduceMotion.matches) {
+  const candidates = document.querySelectorAll('.band-head, .band-copy, .film, .card, .step, .note, .cta, .plan, .sources details, .outro-headline, .outro-grid');
+  const pending = [...candidates].filter(item => item.getBoundingClientRect().top > window.innerHeight);
+  if (pending.length) {
+    root.classList.add('js');
+    pending.forEach((item, index) => {
+      item.classList.add('reveal');
+      if (finePointer) item.style.transitionDelay = `${(index % 3) * 70}ms`;
     });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-  revealItems.forEach((item, index) => {
-    item.classList.add('reveal');
-    item.style.transitionDelay = `${(index % 3) * 70}ms`;
-    revealObserver.observe(item);
-  });
+    const showAll = () => pending.forEach(item => item.classList.add('is-visible'));
+    if ('IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
+      pending.forEach(item => revealObserver.observe(item));
+    } else {
+      showAll();
+    }
+    window.addEventListener('beforeprint', showAll);
+    window.addEventListener('hashchange', () => setTimeout(showAll, 150));
+  }
 }
 
 // ---------- Подсветка текущего раздела и плавающая навигация ----------
@@ -233,13 +254,13 @@ window.addEventListener('afterprint', () => {
     playButton.title = label;
   }
   function syncMute() {
-    muteButton.setAttribute('aria-pressed', String(video.muted));
+    muteButton.setAttribute('aria-pressed', String(!video.muted));
     muteButton.setAttribute('aria-label', video.muted ? 'Включить звук' : 'Выключить звук');
-    muteButton.querySelector('.hero-mute-label').textContent = video.muted ? 'со звуком' : 'звук включён';
+    muteButton.querySelector('.hero-mute-label').textContent = video.muted ? 'Звук: выкл' : 'Звук: вкл';
   }
   function play() { const p = video.play(); if (p && p.catch) p.catch(syncPlay); }
   function decide() {
-    const wants = manual === 'play' || (manual === null && !quiet && !reduceMotion.matches);
+    const wants = manual === 'play' || (manual === null && !quiet && !reduceMotion.matches && !weakDevice);
     if (wants && inView && !document.hidden) { if (video.paused) play(); } else if (!video.paused) video.pause();
   }
 
@@ -278,7 +299,7 @@ window.addEventListener('afterprint', () => {
   let W = 0, H = 0, heroH = 1, lines = 9, mid = 4, points = [], colors = {}, gradient = null;
   let plain = new Float32Array(0), signal = new Float32Array(0); // координаты точек: без нового мусора на каждом кадре
   let level = quiet ? 0 : 1; // 1 — шум, 0 — тишина
-  let t = 0, last = 0, raf = 0, visible = true, calm = 1, busyUntil = 0, colorUntil = 0;
+  let t = 0, last = 0, raf = 0, visible = true, calm = 1, busyUntil = 0, colorUntil = 0, nextColorRead = 0;
 
   function random(seed) {
     return () => {
@@ -302,13 +323,13 @@ window.addEventListener('afterprint', () => {
   function build() {
     const rect = canvas.getBoundingClientRect();
     W = rect.width; H = rect.height; heroH = hero.offsetHeight || H;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = weakDevice ? 1 : Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.max(1, Math.round(W * dpr));
     canvas.height = Math.max(1, Math.round(H * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    lines = W < 520 ? 7 : 9;
+    lines = W < 520 ? (weakDevice ? 5 : 7) : (weakDevice ? 7 : 9);
     mid = (lines - 1) / 2;
-    const perLine = Math.round(Math.min(120, Math.max(40, W / 9)));
+    const perLine = Math.round(Math.min(weakDevice ? 64 : 120, Math.max(32, W / (weakDevice ? 14 : 9))));
     const mx = W * .02, my = H * .06, spanX = W - mx * 2, spanY = H - my * 2, gap = spanY * .66 / (lines - 1);
     const rand = random(20261102);
     points = [];
@@ -381,11 +402,15 @@ window.addEventListener('afterprint', () => {
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const target = quiet ? 0 : 1, ct = calmTarget();
-    if (Math.abs(target - level) > .005 || Math.abs(ct - calm) > .005) busyUntil = now + 600;
-    if (last && now - last < (now < busyUntil ? 10 : 26)) return;
+    if (!weakDevice && (Math.abs(target - level) > .005 || Math.abs(ct - calm) > .005)) busyUntil = now + 600;
+    const minStep = weakDevice ? 48 : (now < busyUntil ? 10 : 26);
+    if (last && now - last < minStep) return;
     const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
     last = now; t += dt;
-    if (now < colorUntil) readColors();
+    if (now < colorUntil && now >= nextColorRead) {
+      readColors();
+      nextColorRead = now + (weakDevice ? 240 : 90);
+    }
     level += (target - level) * (1 - Math.exp(-dt * 1.8));
     calm += (ct - calm) * (1 - Math.exp(-dt * 3));
     render();
@@ -401,10 +426,14 @@ window.addEventListener('afterprint', () => {
 
   quietListeners.push(() => {
     colorUntil = performance.now() + 900;
+    nextColorRead = 0;
     if (still) { readColors(); level = quiet ? 0 : .55; render(); } else start();
   });
 
-  if ('ResizeObserver' in window) new ResizeObserver(() => { build(); render(); }).observe(canvas);
+  if ('ResizeObserver' in window) new ResizeObserver(entries => {
+    const rect = entries[entries.length - 1].contentRect;
+    if (Math.abs(rect.width - W) > 1 || Math.abs(rect.height - H) > 24) { build(); render(); }
+  }).observe(canvas);
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { readColors(); render(); });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(entries => {

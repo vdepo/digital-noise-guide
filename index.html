@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4511e" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#3b1607" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1C1917" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Небольшая памятка о цифровом шуме: как замечать лишние сигналы и настраивать цифровую среду под себя.">
   <meta property="og:type" content="website">
@@ -26,7 +26,7 @@
   <link rel="preload" href="assets/fonts/geist-var-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/geist-var-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script>try{if(localStorage.getItem('digital-noise-guide-quiet-v1')==='1')document.documentElement.dataset.mode='quiet'}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=9">
+  <link rel="stylesheet" href="assets/style.css?v=11">
 </head>
 <body>
   <a class="skip-link" href="#noise">Перейти к содержанию</a>
@@ -56,7 +56,7 @@
         <p class="sr-only" id="hero-vid-desc">Ролик на 20 секунд: экран заполняют уведомления, режим «Тише» их успокаивает, дальше — один шаг из советов и мини-план. Звук включается отдельно.</p>
         <div class="hero-controls">
           <button id="hero-playback" class="hero-control hero-playback" type="button" aria-label="Включить видео" title="Включить видео" data-mode="play"><svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
-          <button id="hero-mute" class="hero-control hero-mute" type="button" aria-label="Включить звук" aria-pressed="true"><svg class="icon-muted" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.59 3l2.7-2.7-1.41-1.42L15.17 10.6 12.46 7.88l-1.41 1.41 2.71 2.71-2.71 2.71 1.41 1.41 2.71-2.7 2.71 2.7 1.41-1.41-2.7-2.7z"/></svg><svg class="icon-sound" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm10.5 3a4.5 4.5 0 00-2.5-4.03v8.05A4.5 4.5 0 0013.5 12zm-2.5-9v2.06A7 7 0 0117 12a7 7 0 01-6 6.92V21A9 9 0 0019 12 9 9 0 0011 3z"/></svg><span class="hero-mute-label">со звуком</span></button>
+          <button id="hero-mute" class="hero-control hero-mute" type="button" aria-label="Включить звук" aria-pressed="false"><svg class="icon-muted" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.59 3l2.7-2.7-1.41-1.42L15.17 10.6 12.46 7.88l-1.41 1.41 2.71 2.71-2.71 2.71 1.41 1.41 2.71-2.7 2.71 2.7 1.41-1.41-2.7-2.7z"/></svg><svg class="icon-sound" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm10.5 3a4.5 4.5 0 00-2.5-4.03v8.05A4.5 4.5 0 0013.5 12zm-2.5-9v2.06A7 7 0 0117 12a7 7 0 01-6 6.92V21A9 9 0 0019 12 9 9 0 0011 3z"/></svg><span class="hero-mute-label">Звук: выкл</span></button>
         </div>
       </aside>
     </div>
@@ -156,7 +156,7 @@
           <p class="band-note">Не обязательно менять всё сразу. Оставь нужные уведомления и выбери то, что подходит твоему дню.</p>
         </div>
         <ol class="steps">
-          <li class="step"><div class="step-top"><span class="step-num" aria-hidden="true">1</span><span class="step-tag">Уведомления</span></div><h3>Оставь только важные уведомления</h3><p>Отключи необязательные сигналы, а для близких и важных дел настрой исключения.</p></li>
+          <li class="step step-quick"><div class="step-top"><span class="step-num" aria-hidden="true">1</span><span class="step-tag step-tag-quick">Быстрый старт · 1 мин</span></div><h3>Оставь только важные уведомления</h3><p>Отключи необязательные сигналы, а для близких и важных дел настрой исключения.</p></li>
           <li class="step"><div class="step-top"><span class="step-num" aria-hidden="true">2</span><span class="step-tag">Чаты</span></div><h3>Собери сообщения в удобное время</h3><p>Выбери паузы для проверки чатов, чтобы не переключаться при каждом сигнале.</p></li>
           <li class="step"><div class="step-top"><span class="step-num" aria-hidden="true">3</span><span class="step-tag">Сон</span></div><h3>Защити время перед сном</h3><p>Попробуй отложить телефон или включить режим сна. Срочные контакты можно оставить доступными.</p></li>
           <li class="step"><div class="step-top"><span class="step-num" aria-hidden="true">4</span><span class="step-tag">Лента</span></div><h3>Настрой ленту под себя</h3><p>Скрывай лишнее, отписывайся от источников, после которых чувствуешь перегрузку.</p></li>
@@ -178,16 +178,32 @@
           <p class="lede">Отметь то, что хочешь попробовать. Отметки сохраняются только на этой странице и никуда не отправляются.</p>
         </div>
         <div class="plan">
-          <span class="plan-sticker" aria-hidden="true">только у тебя</span>
-          <div class="plan-bar"><span class="plan-path">~/мини-план</span><button class="copy" type="button" id="plan-copy" hidden>Скопировать план</button></div>
-          <div class="checks" role="group" aria-label="Выбор цифровых настроек">
-            <label class="check"><input type="checkbox" name="plan-item-1"><span>Отключить одно необязательное уведомление</span></label>
-            <label class="check"><input type="checkbox" name="plan-item-2"><span>Выбрать время для проверки чатов</span></label>
-            <label class="check"><input type="checkbox" name="plan-item-3"><span>Настроить спокойный режим перед сном</span></label>
-            <label class="check"><input type="checkbox" name="plan-item-4"><span>Убрать телефон из поля зрения на время учёбы</span></label>
-            <label class="check"><input type="checkbox" name="plan-item-5"><span>Скрыть один источник лишнего шума</span></label>
+          <div class="plan-head">
+            <div>
+              <span class="plan-eyebrow">Чек-лист · только у тебя</span>
+              <h3 class="plan-card-title">Отметь 1–2 шага</h3>
+            </div>
+            <span class="plan-badge" id="plan-badge" aria-hidden="true">0 / 5</span>
           </div>
-          <div class="plan-result" aria-live="polite"><h3>Без перегруза</h3><p id="plan-hint">Достаточно выбрать один небольшой шаг. Посмотри через несколько дней, удобно ли тебе стало.</p><div class="meter" role="progressbar" aria-label="Выбрано 0 из 5" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span id="meter"></span></div><div class="plan-foot"><div class="count" id="count">Выбрано: 0 из 5</div><button class="reset" type="button" id="plan-reset" hidden>Сбросить</button></div></div>
+          <div class="checks" role="group" aria-label="Выбор цифровых настроек">
+            <label class="check"><input type="checkbox" name="plan-item-1"><span class="check-body"><span class="check-text">Отключить одно необязательное уведомление</span><span class="check-tag">Уведомления</span></span></label>
+            <label class="check"><input type="checkbox" name="plan-item-2"><span class="check-body"><span class="check-text">Выбрать время для проверки чатов</span><span class="check-tag">Чаты</span></span></label>
+            <label class="check"><input type="checkbox" name="plan-item-3"><span class="check-body"><span class="check-text">Настроить спокойный режим перед сном</span><span class="check-tag">Сон</span></span></label>
+            <label class="check"><input type="checkbox" name="plan-item-4"><span class="check-body"><span class="check-text">Убрать телефон из поля зрения на время учёбы</span><span class="check-tag">Учёба</span></span></label>
+            <label class="check"><input type="checkbox" name="plan-item-5"><span class="check-body"><span class="check-text">Скрыть один источник лишнего шума</span><span class="check-tag">Лента</span></span></label>
+          </div>
+          <div class="plan-result" aria-live="polite">
+            <h3>Без перегруза</h3>
+            <p id="plan-hint">Достаточно выбрать один небольшой шаг. Посмотри через несколько дней, удобно ли тебе стало.</p>
+            <div class="meter" role="progressbar" aria-label="Выбрано 0 из 5" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span id="meter"></span></div>
+            <div class="plan-foot">
+              <div class="count" id="count">Выбрано: 0 из 5</div>
+              <div class="plan-actions">
+                <button class="reset" type="button" id="plan-reset" hidden>Сбросить</button>
+                <button class="copy" type="button" id="plan-copy" hidden>Скопировать план</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -221,6 +237,6 @@
       <div class="colophon"><span><strong>Тише в цифре</strong> · Информационный сайт-памятка · индивидуальный проект · 2026</span><span>Материал не заменяет консультацию специалиста. Тамбов</span></div>
     </div>
   </footer>
-  <script src="assets/app.js?v=9" defer></script>
+  <script src="assets/app.js?v=11" defer></script>
 </body>
 </html>
